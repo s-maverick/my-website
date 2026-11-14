@@ -3,7 +3,6 @@
 
 [build]
   command = "npm run build"
-  # vite.config.ts builds src/ into ../dist
   publish = "dist"
 
 [build.environment]

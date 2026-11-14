@@ -1,266 +1,308 @@
-/* @import "tailwindcss" source(none);
-@source "../src";
-@import "tw-animate-css"; */
+@import "tailwindcss";
 
-@import "tailwindcss" source(none);
-@source ".";
-@import "tw-animate-css";
+/* laptops with little vertical room: the hero tightens so its metrics stay on screen */
+@custom-variant short (@media (min-width: 1024px) and (max-height: 800px));
 
-@custom-variant dark (&:is(.dark *));
-
-@theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-surface: var(--surface);
-  --color-surface-2: var(--surface-2);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent-hot: var(--accent-hot);
-  --color-accent-2: var(--accent-2);
-  --color-grid: var(--grid);
-
-  --color-card: var(--surface);
-  --color-card-foreground: var(--foreground);
-  --color-popover: var(--surface);
-  --color-popover-foreground: var(--foreground);
-  --color-primary: var(--accent);
-  --color-primary-foreground: var(--accent-foreground);
-  --color-secondary: var(--surface-2);
-  --color-secondary-foreground: var(--foreground);
-  --color-destructive: var(--accent-hot);
-  --color-destructive-foreground: var(--foreground);
-
-  --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+@theme {
   --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: "Instrument Serif", "Iowan Old Style", Georgia, serif;
 
-}
+  /* page */
+  --color-bg: #080b10;
+  --color-panel: oklch(0.2 0.014 255);
+  --color-ink: oklch(0.965 0.004 250);
+  --color-dim: oklch(0.76 0.014 250);
+  --color-faint: oklch(0.62 0.014 250);
+  --color-line: oklch(1 0 0 / 0.1);
 
-:root {
-  --radius: 0.5rem;
-  --background: oklch(0.16 0.012 250);
-  --foreground: oklch(0.96 0.005 250);
-  --surface: oklch(0.20 0.015 250);
-  --surface-2: oklch(0.24 0.018 250);
-  --muted: oklch(0.24 0.018 250);
-  --muted-foreground: oklch(0.70 0.02 250);
-  --border: oklch(1 0 0 / 0.08);
-  --input: oklch(1 0 0 / 0.12);
-  /* --ring: oklch(0.78 0.19 145); */
-  /* --accent: oklch(0.78 0.19 145); */
-  --accent-foreground: oklch(0.16 0.012 250);
-  --accent-hot: oklch(0.72 0.21 28);
-  /* secondary accent — the green the skill graph + glows use */
-  --accent-2: oklch(0.78 0.19 145);
-  --grid: oklch(1 0 0 / 0.045);
+  /* accents: blue leads, green supports, coral is the rare highlight */
+  --color-blue: oklch(0.8 0.15 220);
+  --color-green: oklch(0.78 0.19 145);
+  --color-coral: oklch(0.72 0.21 28);
 
-  --ring:   oklch(0.80 0.15 220);
-  --accent: oklch(0.80 0.15 220);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
 
-}
+  --animate-marquee: marquee 38s linear infinite;
+  --animate-pulse-dot: pulse-dot 2.4s ease-out infinite;
 
-.dark {
-  color-scheme: dark;
+  @keyframes marquee {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+  @keyframes accent-drift {
+    from {
+      background-position: 0% 0;
+    }
+    to {
+      background-position: 100% 0;
+    }
+  }
+  @keyframes pulse-dot {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
 }
 
 @layer base {
-  * {
-    border-color: var(--color-border);
-  }
   html {
     scroll-behavior: smooth;
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    font-family: var(--font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5.5rem;
+    -webkit-text-size-adjust: 100%;
   }
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
-    min-height: 100vh;
-    background-image:
-      linear-gradient(to right, var(--color-grid) 1px, transparent 1px),
-      linear-gradient(to bottom, var(--color-grid) 1px, transparent 1px);
-    background-size: 48px 48px;
-  }
-  [id] {
-    scroll-margin-top: 4rem;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    html {
-      scroll-behavior: auto;
-    }
+    background: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    overflow-x: clip;
   }
   ::selection {
-    background: var(--color-accent);
-    color: var(--color-accent-foreground);
+    background: oklch(0.8 0.15 220 / 0.3);
+    color: var(--color-ink);
   }
-  /* visible keyboard focus everywhere (mouse clicks don't trigger it) */
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 2px solid var(--color-blue);
     outline-offset: 3px;
     border-radius: 4px;
   }
-}
-
-@utility caret {
-  &::after {
-    content: "▊";
-    color: var(--color-accent);
-    margin-left: 0.15em;
-    animation: caret-blink 1s steps(2, start) infinite;
+  button {
+    cursor: pointer;
+  }
+  /* thin, dark scrollbar */
+  html {
+    scrollbar-color: oklch(1 0 0 / 0.18) transparent;
+    scrollbar-width: thin;
   }
 }
 
-@keyframes caret-blink {
-  to { visibility: hidden; }
-}
+@layer components {
+  /* page gutter */
+  .wrap {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
+  }
 
-@utility noise-overlay {
-  position: relative;
-  &::after {
+  /* small mono label */
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+
+  /* the italic serif word inside a sans headline */
+  .accent {
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    padding-right: 0.06em;
+    background: linear-gradient(
+      100deg,
+      var(--color-blue) 0%,
+      var(--color-green) 45%,
+      var(--color-blue) 90%
+    );
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: accent-drift 9s ease-in-out infinite alternate;
+  }
+
+  /* card: nearly opaque, so the many cards on the page cost nothing to composite */
+  .panel {
+    border: 1px solid var(--color-line);
+    background: oklch(0.185 0.014 255 / 0.84);
+  }
+  /* frosted glass: only for the few surfaces that float over the field (nav, contact form) */
+  .glass {
+    border: 1px solid var(--color-line);
+    background: oklch(0.2 0.014 255 / 0.55);
+    backdrop-filter: blur(14px) saturate(1.2);
+    -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  }
+
+  /* a light that follows the pointer across a card (see lib/spotlight.ts):
+     the border lights up nearest the pointer, the surface picks up a wash,
+     and the whole card lifts and throws a soft glow */
+  .spot {
+    position: relative;
+    isolation: isolate;
+    transition:
+      translate 0.5s var(--ease-expo),
+      box-shadow 0.5s var(--ease-expo);
+  }
+  .spot::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: inherit;
+    padding: 1px;
+    background: radial-gradient(
+      24rem circle at var(--mx, 50%) var(--my, 50%),
+      oklch(0.86 0.13 215 / 0.95),
+      oklch(0.78 0.19 145 / 0.45) 38%,
+      transparent 62%
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .spot::after {
     content: "";
     position: absolute;
     inset: 0;
-    pointer-events: none;
-    background-image: radial-gradient(oklch(1 0 0 / 0.025) 1px, transparent 1px);
-    background-size: 3px 3px;
-    mix-blend-mode: overlay;
-  }
-}
-
-/* Hero name. A light sweeps across the letters once on load (name-sheen), and
-   an RGB-split glitch fires once after the reveal (.is-intro) and again while
-   hovered. The colour copies sit *behind* the text: mix-blend-mode would be
-   composited as an opaque box over the WebGL backdrop. */
-@utility name-glitch {
-  position: relative;
-  display: inline-block;
-  isolation: isolate;
-
-  &::before,
-  &::after {
-    content: attr(data-text);
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
+    border-radius: inherit;
+    background: radial-gradient(
+      28rem circle at var(--mx, 50%) var(--my, 50%),
+      oklch(0.8 0.15 220 / 0.13),
+      transparent 62%
+    );
     opacity: 0;
+    transition: opacity 0.4s;
+    pointer-events: none;
+    z-index: -1;
   }
-  &::before {
-    color: oklch(0.72 0.21 28);
-    clip-path: polygon(0 0, 100% 0, 100% 48%, 0 48%);
+  @media (hover: hover) {
+    .spot:hover {
+      /* `translate`, not `transform`, so it stacks with motion's own transforms */
+      translate: 0 -4px;
+      box-shadow:
+        0 0 0 1px oklch(0.8 0.15 220 / 0.14),
+        0 0 46px -12px oklch(0.8 0.15 220 / 0.42),
+        0 28px 70px -32px oklch(0.8 0.15 220 / 0.6);
+    }
+    .spot:hover::before,
+    .spot:hover::after {
+      opacity: 1;
+    }
   }
-  &::after {
-    color: oklch(0.8 0.15 200);
-    clip-path: polygon(0 52%, 100% 52%, 100% 100%, 0 100%);
+
+  /* small things (chips, pills, icon buttons) glow in the accent when hovered */
+  .glow-hover {
+    transition:
+      color 0.3s,
+      border-color 0.3s,
+      background-color 0.3s,
+      box-shadow 0.4s;
   }
-  &.is-intro::before {
-    animation: glitch-a 0.55s steps(1) 1.2s 1;
+  @media (hover: hover) {
+    .glow-hover:hover {
+      border-color: var(--color-blue);
+      color: var(--color-blue);
+      box-shadow:
+        0 0 22px -6px oklch(0.8 0.15 220 / 0.75),
+        inset 0 0 12px -8px oklch(0.8 0.15 220 / 0.8);
+    }
   }
-  &.is-intro::after {
-    animation: glitch-b 0.55s steps(1) 1.2s 1;
+
+  /* a hairline that draws itself in, with a glow, along the bottom of a hovered row */
+  .glow-line {
+    position: relative;
   }
-  &:hover::before {
-    animation: glitch-a 0.9s steps(1) infinite;
+  .glow-line::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: -1px;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-blue), var(--color-green) 70%, transparent);
+    box-shadow: 0 0 14px 0 oklch(0.8 0.15 220 / 0.8);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.7s var(--ease-expo);
+    pointer-events: none;
   }
-  &:hover::after {
-    animation: glitch-b 0.9s steps(1) infinite;
+  @media (hover: hover) {
+    .glow-line:hover::after {
+      transform: scaleX(1);
+    }
+  }
+
+  /* each letter of the name lights up under the pointer and cools off slowly */
+  .name-letter {
+    transition:
+      color 1.4s ease-out,
+      text-shadow 1.4s ease-out;
+  }
+  @media (hover: hover) {
+    .name-letter:hover {
+      color: oklch(0.9 0.1 215);
+      text-shadow:
+        0 0 28px oklch(0.8 0.15 220 / 0.75),
+        0 0 70px oklch(0.8 0.15 220 / 0.4);
+      transition-duration: 0.08s;
+    }
+  }
+
+  /* corner ticks around a figure */
+  .ticks {
+    --t: 10px;
+    background:
+      linear-gradient(var(--color-faint) 0 0) top left / var(--t) 1px,
+      linear-gradient(var(--color-faint) 0 0) top left / 1px var(--t),
+      linear-gradient(var(--color-faint) 0 0) top right / var(--t) 1px,
+      linear-gradient(var(--color-faint) 0 0) top right / 1px var(--t),
+      linear-gradient(var(--color-faint) 0 0) bottom left / var(--t) 1px,
+      linear-gradient(var(--color-faint) 0 0) bottom left / 1px var(--t),
+      linear-gradient(var(--color-faint) 0 0) bottom right / var(--t) 1px,
+      linear-gradient(var(--color-faint) 0 0) bottom right / 1px var(--t);
+    background-repeat: no-repeat;
+  }
+
+  /* outlined display type (marquee band, footer) */
+  .outline-type {
+    color: transparent;
+    -webkit-text-stroke: 1px oklch(1 0 0 / 0.28);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
-@keyframes glitch-a {
-  0% { opacity: 1; transform: translate(-6px, 1px); }
-  20% { opacity: 1; transform: translate(-2px, -1px); }
-  40% { opacity: 1; transform: translate(-7px, 2px); }
-  60% { opacity: 0.7; transform: translate(-3px, 0); }
-  80% { opacity: 1; transform: translate(-5px, -1px); }
-  100% { opacity: 0; transform: none; }
-}
-@keyframes glitch-b {
-  0% { opacity: 1; transform: translate(6px, -1px); }
-  25% { opacity: 1; transform: translate(3px, 1px); }
-  45% { opacity: 0.7; transform: translate(7px, -2px); }
-  65% { opacity: 1; transform: translate(2px, 0); }
-  85% { opacity: 1; transform: translate(5px, 1px); }
-  100% { opacity: 0; transform: none; }
-}
-
-@utility name-sheen {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-foreground) 0%,
-    var(--color-foreground) 42%,
-    oklch(0.9 0.1 205) 50%,
-    var(--color-foreground) 58%,
-    var(--color-foreground) 100%
-  );
-  background-size: 250% 100%;
-  background-position: 100% 0;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-
-  /* added once the boot screen is gone, so the sweep is actually seen */
-  &.is-live {
-    animation: name-sheen 1.5s cubic-bezier(0.4, 0, 0.2, 1) 0.75s 1 both;
-  }
-}
-
-@keyframes name-sheen {
-  from { background-position: 100% 0; }
-  to { background-position: 0 0; }
-}
-
-/* hover glow for cards. depth/tilt comes from <TiltCard>, which owns `transform` */
-@utility card-lift {
-  transition: border-color 300ms ease, box-shadow 300ms ease, background-color 300ms ease;
-  &:hover {
-    border-color: var(--color-accent);
-    background-color: oklch(from var(--color-surface) l c h / 0.7);
-    box-shadow:
-      0 25px 60px -15px oklch(0.78 0.19 145 / 0.45),
-      0 0 0 1px oklch(0.78 0.19 145 / 0.35),
-      0 0 40px -10px oklch(0.78 0.19 145 / 0.4);
-  }
-}
-
-/* animated 1px conic border on a single element. fill must be opaque — override
-   with --gradient-border-fill if the default background doesn't fit */
-@utility gradient-border {
-  border: 1px solid transparent;
-  background:
-    linear-gradient(var(--gradient-border-fill, var(--color-background)), var(--gradient-border-fill, var(--color-background))) padding-box,
-    conic-gradient(from var(--border-angle), var(--color-accent), var(--color-accent-2), var(--color-accent-hot), var(--color-accent)) border-box;
-  animation: border-spin 6s linear infinite;
-}
-
-@property --border-angle {
-  syntax: "<angle>";
-  initial-value: 0deg;
-  inherits: false;
-}
-
-@keyframes border-spin {
-  to { --border-angle: 360deg; }
+/* film grain over everything: takes the digital edge off gradients and glows */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  opacity: 0.055;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .gradient-border,
-  .name-sheen,
-  .name-glitch::before,
-  .name-glitch::after {
-    animation: none !important;
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-marquee,
+  .accent {
+    animation: none;
   }
 }
