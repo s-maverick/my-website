@@ -78,7 +78,7 @@ export const Mark = (p: P) => (
       strokeWidth="1.2"
     />
     <circle cx="4.5" cy="6.5" r="2" fill="var(--color-blue)" />
-    <circle cx="19" cy="5.5" r="2" fill="var(--color-green)" />
+    <circle cx="19" cy="5.5" r="2" fill="var(--color-sun)" />
     <circle cx="16.5" cy="20" r="2" fill="var(--color-blue)" />
     <circle cx="11" cy="13" r="3" fill="currentColor" />
   </svg>

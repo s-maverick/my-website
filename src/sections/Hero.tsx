@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useScroll, useTransform, type Variants } from 
 import { bus } from "@/gl/bus";
 import { builds, heroIntro, metrics } from "@/content/hero";
 import { site } from "@/content/site";
+import { useQuality } from "@/lib/quality";
 import { ButtonLink } from "@/components/Button";
 import { CountUp } from "@/components/CountUp";
 import { ArrowDown, ArrowUpRight, FileText } from "@/components/icons";
@@ -30,7 +31,8 @@ function NameWord({ text, show, delay }: { text: string; show: boolean; delay: n
   return (
     <motion.span
       aria-hidden
-      className={`-mb-[0.12em] inline-flex pb-[0.12em] pr-[0.04em] ${risen ? "" : "overflow-hidden"}`}
+      className={`-mb-[0.12em] inline-flex pb-[0.12em] pr-[0.04em] ${risen ? "name-glitch" : "overflow-hidden"}`}
+      data-text={text}
       variants={letters}
       custom={delay}
       initial="hidden"
@@ -118,8 +120,8 @@ function RetrievalHud() {
         className="absolute left-0 top-0 size-5 rounded-full border border-ink/80 opacity-0 transition-opacity duration-500"
       >
         <span className="absolute inset-[6px] rounded-full bg-ink" />
-        <span className="absolute left-7 top-1/2 hidden -translate-y-1/2 whitespace-nowrap font-mono text-[10px] tracking-wide text-ink/80 sm:block">
-          query
+        <span className="absolute left-7 top-1/2 hidden -translate-y-1/2 whitespace-nowrap text-[13px] tracking-wide text-ink/90 sm:block">
+          Query
         </span>
       </div>
       {[0, 1, 2].map((j) => (
@@ -128,7 +130,7 @@ function RetrievalHud() {
           ref={(el) => {
             tags.current[j] = el;
           }}
-          className="absolute left-0 top-0 hidden whitespace-nowrap rounded-sm bg-bg/55 px-1.5 py-0.5 font-mono text-[10px] tabular-nums tracking-wide text-ink/85 opacity-0 transition-opacity duration-300 sm:block"
+          className="absolute left-0 top-0 hidden whitespace-nowrap rounded-sm bg-bg/75 px-1.5 py-0.5 text-[13px] tabular-nums tracking-wide text-ink/85 opacity-0 transition-opacity duration-300 sm:block"
         />
       ))}
     </div>
@@ -141,6 +143,7 @@ export function Hero({ show }: { show: boolean }) {
   const { scrollYProgress } = useScroll({ target: section, offset: ["start start", "end start"] });
   const copyY = useTransform(scrollYProgress, [0, 1], [0, -90]);
   const copyOpacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
+  const live = useQuality() !== "still";
   const state = show ? "show" : "hidden";
 
   return (
@@ -150,7 +153,7 @@ export function Hero({ show }: { show: boolean }) {
       data-scene="clusters"
       className="relative flex min-h-svh flex-col"
     >
-      <RetrievalHud />
+      {live && <RetrievalHud />}
 
       <motion.div
         style={{ y: copyY, opacity: copyOpacity }}
@@ -161,17 +164,13 @@ export function Hero({ show }: { show: boolean }) {
           custom={0.1}
           initial="hidden"
           animate={state}
-          className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-ink/90"
+          className="eyebrow flex flex-wrap items-center gap-x-3 gap-y-1 text-[1.05rem] text-ink"
         >
           <span className="relative flex size-2" aria-hidden>
-            <span className="absolute inline-flex size-full animate-pulse-dot rounded-full bg-green" />
-            <span className="relative inline-flex size-2 rounded-full bg-green" />
+            <span className="absolute inline-flex size-full animate-pulse-dot rounded-full bg-sun" />
+            <span className="relative inline-flex size-2 rounded-full bg-sun" />
           </span>
           {site.roles[0]}
-          <span aria-hidden className="text-blue">
-            /
-          </span>
-          {site.roles[1]}
         </motion.p>
 
         <h1
@@ -187,7 +186,7 @@ export function Hero({ show }: { show: boolean }) {
           custom={0.7}
           initial="hidden"
           animate={state}
-          className="mt-7 text-[clamp(1.55rem,3.3vw,2.85rem)] leading-[1.12] tracking-[-0.03em] text-ink/70 short:mt-5 short:text-[clamp(1.55rem,2.9vw,2.85rem)]"
+          className="mt-7 text-[clamp(1.55rem,3.3vw,2.85rem)] leading-[1.12] tracking-[-0.03em] text-ink/90 short:mt-5 short:text-[clamp(1.55rem,2.9vw,2.85rem)]"
         >
           <span className="sr-only">I build AI systems that actually ship.</span>
           <span aria-hidden>
@@ -202,7 +201,7 @@ export function Hero({ show }: { show: boolean }) {
           custom={0.85}
           initial="hidden"
           animate={state}
-          className="mt-7 max-w-[31rem] leading-relaxed text-dim sm:text-[1.05rem] short:mt-5 short:text-base"
+          className="mt-7 max-w-[33rem] leading-relaxed text-dim sm:text-[1.1rem] short:mt-5 short:text-[1.02rem]"
         >
           {heroIntro.before}
           <span className="text-ink">{heroIntro.org}</span>
@@ -245,19 +244,22 @@ export function Hero({ show }: { show: boolean }) {
       </motion.div>
 
       {/* caption for the live figure on the right */}
-      <motion.div
-        aria-hidden
-        initial={{ opacity: 0 }}
-        animate={{ opacity: show ? 1 : 0 }}
-        transition={{ delay: 2.2, duration: 1 }}
-        className="pointer-events-none absolute inset-x-0 bottom-[11.5rem] hidden lg:block short:bottom-[9.5rem]"
-      >
-        <p className="wrap eyebrow text-right text-faint">
-          <span className="text-blue">fig. 01</span> — embedding space · top-k 6 · live
-          <br />
-          <span className="text-ink/60">move the cursor through the cloud to query it</span>
-        </p>
-      </motion.div>
+      {live && (
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0 }}
+          animate={{ opacity: show ? 1 : 0 }}
+          transition={{ delay: 2.2, duration: 1 }}
+          className="pointer-events-none absolute inset-x-0 bottom-[11.5rem] hidden lg:block short:bottom-[9.5rem]"
+        >
+          <p className="wrap eyebrow text-right text-faint">
+            <span className="text-blue">Live search demo</span>
+            <span className="ml-auto block max-w-[21rem] text-dim">
+              Move your mouse through the cloud to find the nearest points
+            </span>
+          </p>
+        </motion.div>
+      )}
 
       {/* headline results, straight from the work */}
       <motion.div
@@ -273,11 +275,11 @@ export function Hero({ show }: { show: boolean }) {
               key={m.label}
               className={`py-5 lg:py-6 short:py-4 ${i % 2 ? "pl-5" : ""} ${i ? "lg:border-l lg:border-line lg:pl-7" : ""} ${i > 1 ? "border-t border-line lg:border-t-0" : ""}`}
             >
-              <p className="text-[clamp(2.1rem,3.5vw,3.1rem)] font-light leading-none tracking-[-0.045em] tabular-nums">
+              <p className="text-[clamp(2.1rem,3.5vw,3.1rem)] font-medium leading-none tracking-[-0.04em] text-blue tabular-nums">
                 <CountUp value={m.value} play={show} />
               </p>
-              <p className="eyebrow mt-3 text-blue">{m.label}</p>
-              <p className="mt-1 text-xs leading-snug text-faint">{m.note}</p>
+              <p className="eyebrow mt-3 text-ink first-letter:uppercase">{m.label}</p>
+              <p className="mt-1 text-sm leading-snug text-dim first-letter:uppercase">{m.note}</p>
             </li>
           ))}
         </ul>

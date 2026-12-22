@@ -42,7 +42,7 @@ export function Nav({ show }: { show: boolean }) {
         <div className="wrap flex h-[4.5rem] items-center justify-between gap-4">
           <a
             href="#top"
-            className="flex items-center gap-2.5 text-[0.95rem] font-medium tracking-tight"
+            className="flex items-center gap-2.5 text-[1.05rem] font-medium tracking-tight"
             onClick={() => setOpen(false)}
           >
             <Mark />

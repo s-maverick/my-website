@@ -24,9 +24,8 @@ export function SectionHeader({
     >
       <div>
         <Reveal y={10}>
-          <p className="eyebrow flex items-center gap-3 text-faint">
-            {index && <span className="text-blue">{index}</span>}
-            <span aria-hidden className="h-px w-8 bg-line" />
+          <p className="eyebrow flex items-center gap-3 text-ink">
+            {index && <span className="chip">{index}</span>}
             {label}
           </p>
         </Reveal>
@@ -42,7 +41,7 @@ export function SectionHeader({
       </div>
       {children && (
         <Reveal delay={0.15}>
-          <p className="max-w-md leading-relaxed text-dim md:pb-1.5">{children}</p>
+          <p className="max-w-md text-[1.05rem] leading-relaxed text-dim md:pb-1.5">{children}</p>
         </Reveal>
       )}
     </header>

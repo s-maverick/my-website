@@ -15,7 +15,7 @@ function ScrubWord({
   progress: MotionValue<number>;
   range: [number, number];
 }) {
-  const opacity = useTransform(progress, range, [0.2, 1]);
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return <motion.span style={{ opacity }}>{children} </motion.span>;
 }
 
@@ -51,20 +51,20 @@ export function About() {
   const [more, setMore] = useState(false);
   const showRest = desktop || more;
   return (
-    <section id="about" data-scene="dust" className="wrap py-20 md:py-40">
+    <section id="about" data-scene="dust" className="wrap py-14 md:py-28">
       <SectionHeader
         index="01"
         label="About"
         title="I work where models meet the *people* who use them."
       />
 
-      <div className="mt-10 grid gap-10 md:mt-20 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:gap-20">
-        <div>
+      <div className="mt-10 grid gap-x-8 gap-y-10 sm:grid-cols-[13rem_minmax(0,1fr)] md:mt-14 lg:grid-cols-[minmax(0,1fr)_minmax(0,19rem)] lg:gap-x-20 lg:gap-y-14">
+        <div className="sm:col-span-2 lg:col-span-1">
           <ScrubText text={bio.lead} />
           {showRest &&
             bio.rest.map((p, i) => (
               <Reveal key={i} delay={0.05 * i}>
-                <p className="mt-6 max-w-2xl leading-relaxed text-dim">{p}</p>
+                <p className="mt-6 max-w-2xl text-[1.08rem] leading-relaxed text-dim">{p}</p>
               </Reveal>
             ))}
           {!desktop && (
@@ -72,7 +72,7 @@ export function About() {
               type="button"
               aria-expanded={more}
               onClick={() => setMore((v) => !v)}
-              className="glow-hover mt-6 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-dim"
+              className="glow-hover mt-6 inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-dim"
             >
               {more ? <Minus width={12} height={12} /> : <Plus width={12} height={12} />}
               {more ? "Show less" : "Read more"}
@@ -80,17 +80,29 @@ export function About() {
           )}
         </div>
 
-        {/* quick facts: a grid on phones and tablets, a side column on wide screens */}
-        <dl className="grid grid-cols-2 border-t border-line sm:grid-cols-3 lg:sticky lg:top-28 lg:grid-cols-1 lg:self-start">
+        <Reveal className="mx-auto w-full max-w-[12rem] self-center sm:max-w-none">
+          <div className="portrait">
+            <img
+              src="/sangam.webp"
+              alt="Sangam Patil"
+              width={960}
+              height={1016}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        </Reveal>
+        {/* quick facts: two columns, three across the full width on wide screens */}
+        <dl className="grid grid-cols-2 border-t border-line lg:col-span-2 lg:grid-cols-3">
           {facts.map((f, i) => (
             <Reveal
               key={f.k}
               delay={0.04 * i}
               y={14}
-              className="border-b border-line py-5 pr-5 lg:py-4 lg:pr-0"
+              className="border-b border-line py-4 pr-5 lg:py-5 lg:pr-10"
             >
               <dt className="eyebrow text-blue">{f.k}</dt>
-              <dd className="mt-2 text-sm leading-snug text-ink/90">{f.v}</dd>
+              <dd className="mt-1 leading-snug text-ink">{f.v}</dd>
             </Reveal>
           ))}
         </dl>

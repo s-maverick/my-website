@@ -12,13 +12,17 @@
   --color-bg: #080b10;
   --color-panel: oklch(0.2 0.014 255);
   --color-ink: oklch(0.965 0.004 250);
-  --color-dim: oklch(0.76 0.014 250);
-  --color-faint: oklch(0.62 0.014 250);
-  --color-line: oklch(1 0 0 / 0.1);
+  --color-dim: oklch(0.87 0.01 250);
+  --color-faint: oklch(0.76 0.014 250);
+  --color-line: oklch(1 0 0 / 0.15);
 
-  /* accents: blue leads, green supports, coral is the rare highlight */
+  /* small text, a step up from Tailwind's defaults */
+  --text-xs: 0.875rem;
+  --text-sm: 0.95rem;
+
+  /* accents: blue leads, yellow supports, coral is the rare highlight */
   --color-blue: oklch(0.8 0.15 220);
-  --color-green: oklch(0.78 0.19 145);
+  --color-sun: oklch(0.87 0.13 85);
   --color-coral: oklch(0.72 0.21 28);
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
@@ -31,12 +35,87 @@
       transform: translateX(-50%);
     }
   }
-  @keyframes accent-drift {
+  @keyframes fade-in {
     from {
-      background-position: 0% 0;
+      opacity: 0;
     }
-    to {
-      background-position: 100% 0;
+  }
+  /* the name lands with its colours split apart, then they snap together */
+  /* a burst, then quiet until the next round */
+  @keyframes glitch-a {
+    0% {
+      opacity: 1;
+      transform: translate(-0.05em, 0.01em);
+    }
+    1.5% {
+      opacity: 1;
+      transform: translate(-0.02em, -0.01em);
+    }
+    3% {
+      opacity: 1;
+      transform: translate(-0.06em, 0.015em);
+    }
+    4.5% {
+      opacity: 0.7;
+      transform: translate(-0.025em, 0);
+    }
+    6% {
+      opacity: 1;
+      transform: translate(-0.045em, -0.01em);
+    }
+    8%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes glitch-b {
+    0% {
+      opacity: 1;
+      transform: translate(0.05em, -0.01em);
+    }
+    2% {
+      opacity: 1;
+      transform: translate(0.025em, 0.01em);
+    }
+    3.5% {
+      opacity: 0.7;
+      transform: translate(0.06em, -0.015em);
+    }
+    5% {
+      opacity: 1;
+      transform: translate(0.02em, 0);
+    }
+    6.5% {
+      opacity: 1;
+      transform: translate(0.045em, 0.01em);
+    }
+    8%,
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes glitch-hover {
+    0% {
+      opacity: 1;
+      transform: translate(calc(var(--dir) * 0.05em), 0.01em);
+    }
+    20% {
+      opacity: 1;
+      transform: translate(calc(var(--dir) * 0.02em), -0.01em);
+    }
+    40% {
+      opacity: 1;
+      transform: translate(calc(var(--dir) * 0.06em), 0.015em);
+    }
+    60% {
+      opacity: 0.7;
+      transform: translate(calc(var(--dir) * 0.025em), 0);
+    }
+    80% {
+      opacity: 1;
+      transform: translate(calc(var(--dir) * 0.045em), -0.01em);
     }
   }
   @keyframes pulse-dot {
@@ -57,6 +136,11 @@
     scroll-behavior: smooth;
     scroll-padding-top: 5.5rem;
     -webkit-text-size-adjust: 100%;
+  }
+  @media (width >= 48rem) {
+    html {
+      font-size: 106.25%;
+    }
   }
   body {
     background: var(--color-bg);
@@ -95,13 +179,23 @@
     padding-inline: clamp(1.25rem, 4.5vw, 3.5rem);
   }
 
-  /* small mono label */
+  /* small label */
   .eyebrow {
-    font-family: var(--font-mono);
-    font-size: 0.6875rem;
+    font-size: 0.95rem;
+    font-weight: 500;
     line-height: 1.4;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+  }
+  /* a filled tag, for section numbers and project kinds */
+  .chip {
+    display: inline-block;
+    white-space: nowrap;
+    padding: 0.14rem 0.55rem;
+    border-radius: 0.3rem;
+    background: var(--color-blue);
+    color: var(--color-bg);
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.4;
   }
 
   /* the italic serif word inside a sans headline */
@@ -111,23 +205,16 @@
     font-weight: 400;
     letter-spacing: -0.01em;
     padding-right: 0.06em;
-    background: linear-gradient(
-      100deg,
-      var(--color-blue) 0%,
-      var(--color-green) 45%,
-      var(--color-blue) 90%
-    );
-    background-size: 220% 100%;
+    background-image: linear-gradient(100deg, var(--color-blue), oklch(0.93 0.06 215));
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-    animation: accent-drift 9s ease-in-out infinite alternate;
   }
 
   /* card: nearly opaque, so the many cards on the page cost nothing to composite */
   .panel {
     border: 1px solid var(--color-line);
-    background: oklch(0.185 0.014 255 / 0.84);
+    background: oklch(0.2 0.016 255 / 0.94);
   }
   /* frosted glass: only for the few surfaces that float over the field (nav, contact form) */
   .glass {
@@ -156,7 +243,7 @@
     background: radial-gradient(
       24rem circle at var(--mx, 50%) var(--my, 50%),
       oklch(0.86 0.13 215 / 0.95),
-      oklch(0.78 0.19 145 / 0.45) 38%,
+      oklch(0.93 0.06 215 / 0.4) 38%,
       transparent 62%
     );
     -webkit-mask:
@@ -229,7 +316,7 @@
     inset-inline: 0;
     bottom: -1px;
     height: 1px;
-    background: linear-gradient(90deg, var(--color-blue), var(--color-green) 70%, transparent);
+    background: linear-gradient(90deg, var(--color-blue) 60%, transparent);
     box-shadow: 0 0 14px 0 oklch(0.8 0.15 220 / 0.8);
     transform: scaleX(0);
     transform-origin: left;
@@ -258,6 +345,64 @@
     }
   }
 
+  /* the photo, standing in a soft-cornered frame */
+  .portrait {
+    overflow: hidden;
+    border: 3px solid var(--color-ink);
+    border-radius: 38% 62% 55% 45% / 46% 42% 58% 54%;
+    background: linear-gradient(160deg, var(--color-blue), oklch(0.5 0.13 245));
+    padding-top: 8%;
+    rotate: 2deg;
+    transition: rotate 0.6s var(--ease-expo);
+  }
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: auto;
+    rotate: -2deg;
+    scale: 1.06;
+  }
+  .portrait:hover {
+    rotate: -1deg;
+  }
+
+  /* the name glitches once it has risen, again every few seconds, and while hovered:
+     a coral copy of its top half and a blue copy of its bottom half jump out sideways */
+  .name-glitch {
+    position: relative;
+    isolation: isolate;
+  }
+  .name-glitch::before,
+  .name-glitch::after {
+    content: attr(data-text);
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: -1;
+    white-space: nowrap;
+    font-kerning: none; /* the letters above are separate boxes, so they aren't kerned */
+    pointer-events: none;
+    opacity: 0;
+  }
+  .name-glitch::before {
+    --dir: -1;
+    color: var(--color-coral);
+    clip-path: inset(-0.1em -0.1em 52% -0.1em);
+    animation: glitch-a 7s steps(1, end) infinite;
+  }
+  .name-glitch::after {
+    --dir: 1;
+    color: var(--color-blue);
+    clip-path: inset(48% -0.1em -0.3em -0.1em);
+    animation: glitch-b 7s steps(1, end) infinite;
+  }
+  @media (hover: hover) {
+    .name-glitch:hover::before,
+    .name-glitch:hover::after {
+      animation: glitch-hover 0.9s steps(1, end) infinite;
+    }
+  }
+
   /* corner ticks around a figure */
   .ticks {
     --t: 10px;
@@ -276,7 +421,7 @@
   /* outlined display type (marquee band, footer) */
   .outline-type {
     color: transparent;
-    -webkit-text-stroke: 1px oklch(1 0 0 / 0.28);
+    -webkit-text-stroke: 1px oklch(1 0 0 / 0.38);
   }
 
   .no-scrollbar {
@@ -302,7 +447,27 @@
     scroll-behavior: auto;
   }
   .animate-marquee,
-  .accent {
+  .name-glitch::before,
+  .name-glitch::after {
     animation: none;
   }
+}
+
+/* weaker devices (see lib/quality.ts): drop the effects that make the browser
+   redraw the whole window behind them on every frame */
+:root:is([data-fx="lite"], [data-fx="still"]) {
+  .grain {
+    display: none;
+  }
+  .glass,
+  [class*="backdrop-blur"] {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass {
+    background: oklch(0.2 0.016 255 / 0.96);
+  }
+}
+:root[data-fx="still"] :is(.animate-marquee, .animate-pulse-dot) {
+  animation: none;
 }

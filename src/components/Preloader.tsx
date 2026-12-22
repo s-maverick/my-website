@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { site } from "@/content/site";
+import { quality } from "@/lib/quality";
 import { EASE } from "./Words";
 
-const STAGES = ["loading weights", "compiling shaders", "indexing embeddings", "ready"];
+const STAGES = ["Loading weights", "Compiling shaders", "Indexing embeddings", "Ready"];
 const SEEN_KEY = "sp:seen";
 
 /**
- * A real loader, not a delay: the count only reaches 100 once the 3D layer has
- * drawn its first frame and the fonts are in, so nothing heavy happens while
- * the page is being revealed. Repeat visits in the same tab get a much shorter one.
+ * Covers the moment while fonts and the first 3D frame arrive. It waits for them
+ * only briefly: on a slow device or connection the page opens anyway and the 3D
+ * fades in behind it when it is ready.
  */
 export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => void }) {
   const [gone, setGone] = useState(false);
@@ -29,8 +30,8 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
       /* private mode */
     }
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const minMs = seen || reduced ? 350 : 1500;
-    const maxMs = 7000;
+    const minMs = seen || reduced || quality.get() === "still" ? 150 : 700;
+    const maxMs = quality.get() === "still" ? 500 : 1800;
     const t0 = performance.now();
     let fonts = false;
     document.fonts.ready.then(() => (fonts = true));
@@ -42,7 +43,7 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
       const ok = (readyRef.current && fonts) || elapsed > maxMs;
       // creep toward 90 while waiting, run to 100 once everything is in
       const target = ok && elapsed > minMs ? 100 : Math.min(90, (elapsed / (minMs + 900)) * 90);
-      p += Math.max((target - p) * 0.09, target > p ? 0.25 : 0);
+      p += Math.max((target - p) * 0.16, target > p ? 0.5 : 0);
       p = Math.min(p, target);
       const shown = Math.round(p);
       if (count.current) count.current.textContent = String(shown).padStart(3, "0");
@@ -55,7 +56,7 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
         setTimeout(() => {
           setLeaving(true);
           onDone();
-        }, 220);
+        }, 90);
         return;
       }
       raf = requestAnimationFrame(tick);
@@ -84,7 +85,7 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
       className="fixed inset-0 z-[100] flex flex-col justify-between bg-bg"
       initial={false}
       animate={leaving ? { clipPath: "inset(0% 0% 100% 0%)" } : { clipPath: "inset(0% 0% 0% 0%)" }}
-      transition={{ duration: 1, ease: [0.76, 0, 0.24, 1] }}
+      transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
       onAnimationComplete={() => leaving && setGone(true)}
       onClick={() => {
         if (!leaving) {
@@ -114,13 +115,13 @@ export function Preloader({ ready, onDone }: { ready: boolean; onDone: () => voi
             <p className="eyebrow text-blue">
               <span ref={label}>{STAGES[0]}</span>
             </p>
-            <p className="eyebrow mt-2 hidden text-faint sm:block">{site.roles.join(" / ")}</p>
+            <p className="eyebrow mt-2 hidden text-faint sm:block">{site.roles[0]}</p>
           </div>
         </div>
         <div className="mt-6 h-px w-full bg-line">
           <div
             ref={bar}
-            className="h-full origin-left bg-gradient-to-r from-blue to-green shadow-[0_0_14px_0_var(--color-blue)]"
+            className="h-full origin-left bg-gradient-to-r from-blue to-ink shadow-[0_0_14px_0_var(--color-blue)]"
             style={{ transform: "scaleX(0)" }}
           />
         </div>

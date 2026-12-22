@@ -7,16 +7,16 @@ import { Magnetic } from "@/components/Magnetic";
 import { EASE, Reveal, Words } from "@/components/Words";
 
 const links = [
-  { k: "email", v: site.email, href: `mailto:${site.email}` },
-  { k: "github", v: "s-maverick", href: site.links.github },
-  { k: "linkedin", v: "in/asangampatil", href: site.links.linkedin },
-  { k: "calendly", v: "asangampatil/30min", href: site.links.calendly },
-  { k: "scholar", v: "sangampatil", href: site.links.scholar },
-  ...(site.resumeUrl ? [{ k: "résumé", v: "pdf", href: site.resumeUrl }] : []),
+  { k: "Email", v: site.email, href: `mailto:${site.email}` },
+  { k: "GitHub", v: "s-maverick", href: site.links.github },
+  { k: "LinkedIn", v: "in/asangampatil", href: site.links.linkedin },
+  { k: "Calendly", v: "asangampatil/30min", href: site.links.calendly },
+  { k: "Scholar", v: "sangampatil", href: site.links.scholar },
+  ...(site.resumeUrl ? [{ k: "Résumé", v: "PDF", href: site.resumeUrl }] : []),
 ];
 
 const field =
-  "w-full bg-transparent text-[0.95rem] text-ink placeholder:text-faint/80 focus:outline-none";
+  "w-full bg-transparent text-[1.05rem] text-ink placeholder:text-faint focus:outline-none";
 
 export function Contact() {
   const form = useRef<HTMLFormElement>(null);
@@ -53,12 +53,11 @@ export function Contact() {
   };
 
   return (
-    <section id="contact" data-scene="tunnel" className="wrap py-20 md:py-40">
+    <section id="contact" data-scene="tunnel" className="wrap py-14 md:py-28">
       <div className="mx-auto max-w-4xl text-center">
         <Reveal y={10}>
-          <p className="eyebrow flex items-center justify-center gap-3 text-faint">
-            <span className="text-blue">06</span>
-            <span aria-hidden className="h-px w-8 bg-line" />
+          <p className="eyebrow flex items-center justify-center gap-3 text-ink">
+            <span className="chip">06</span>
             Contact
           </p>
         </Reveal>
@@ -66,7 +65,7 @@ export function Contact() {
           <Words text="Got a hard problem? *Send it.*" />
         </h2>
         <Reveal delay={0.15}>
-          <p className="mx-auto mt-6 max-w-xl leading-relaxed text-dim">
+          <p className="mx-auto mt-6 max-w-xl text-[1.08rem] leading-relaxed text-dim">
             Best for: ML/AI contract work, founding and early engineering roles, research collabs,
             or just a good conversation about data.
           </p>
@@ -84,7 +83,7 @@ export function Contact() {
               transition={{ duration: 0.6, ease: EASE }}
               className="glass rounded-3xl px-8 py-14 text-center"
             >
-              <p className="eyebrow text-green">delivered</p>
+              <p className="eyebrow text-sun">Delivered</p>
               <p className="mt-4 text-3xl font-medium tracking-[-0.03em]">Message queued.</p>
               <p className="mt-2 text-dim">Reply ETA: under 24 hours.</p>
             </motion.div>
@@ -103,7 +102,7 @@ export function Contact() {
             >
               <div className="grid sm:grid-cols-2">
                 <label className="block border-b border-line px-5 py-4 sm:border-r">
-                  <span className="eyebrow text-faint">name</span>
+                  <span className="eyebrow text-faint">Name</span>
                   <input
                     type="text"
                     value={name}
@@ -117,7 +116,7 @@ export function Contact() {
                 </label>
                 <label className="block border-b border-line px-5 py-4">
                   <span className="eyebrow text-faint">
-                    email <span className="text-blue">*</span>
+                    Email <span className="text-blue">*</span>
                   </span>
                   <input
                     type="email"
@@ -134,7 +133,7 @@ export function Contact() {
               </div>
               <label className="block px-5 pt-4">
                 <span className="eyebrow text-faint">
-                  message <span className="text-blue">*</span>
+                  Message <span className="text-blue">*</span>
                 </span>
                 <textarea
                   value={msg}
@@ -147,7 +146,7 @@ export function Contact() {
                 />
               </label>
               <div className="flex items-center justify-between gap-4 px-3 pb-1.5 pt-2">
-                <p className="pl-2 font-mono text-[11px] text-faint" aria-live="polite">
+                <p className="pl-2 text-sm text-faint" aria-live="polite">
                   {status === "error" ? (
                     <span className="text-coral">
                       Something went wrong. Try{" "}

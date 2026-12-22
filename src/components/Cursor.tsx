@@ -48,21 +48,27 @@ export function Cursor() {
       over = !!(e.target as Element | null)?.closest?.("a, button, [data-cursor]");
       ts = target();
       r.dataset.on = c.dataset.on = over ? "1" : "0";
+      wake();
     };
     const down = () => {
       pressed = true;
       ts = target();
+      wake();
     };
     const up = () => {
       pressed = false;
       ts = target();
+      wake();
     };
     const leave = () => {
       seen = false;
       for (const l of layers) l.style.opacity = "0";
     };
+    // runs only while something is still catching up with the mouse
+    const wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
     const tick = () => {
-      raf = requestAnimationFrame(tick);
       gx += (tx - gx) * 0.09;
       gy += (ty - gy) * 0.09;
       rx += (tx - rx) * 0.2;
@@ -71,12 +77,15 @@ export function Cursor() {
       g.style.transform = `translate3d(${gx}px, ${gy}px, 0) translate(-50%, -50%)`;
       c.style.transform = `translate3d(${tx}px, ${ty}px, 0) translate(-50%, -50%)`;
       r.style.transform = `translate3d(${rx}px, ${ry}px, 0) translate(-50%, -50%) scale(${scale})`;
+      const rest =
+        Math.abs(tx - gx) + Math.abs(ty - gy) + Math.abs(tx - rx) + Math.abs(ty - ry) < 0.3 &&
+        Math.abs(ts - scale) < 0.004;
+      raf = rest ? 0 : requestAnimationFrame(tick);
     };
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerdown", down, { passive: true });
     window.addEventListener("pointerup", up, { passive: true });
     document.documentElement.addEventListener("pointerleave", leave);
-    raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
       window.removeEventListener("pointermove", move);
@@ -96,7 +105,7 @@ export function Cursor() {
         className="pointer-events-none fixed left-0 top-0 z-[2] size-[34rem] rounded-full opacity-0 transition-opacity duration-700"
         style={{
           background:
-            "radial-gradient(closest-side, oklch(0.8 0.15 220 / 0.13), oklch(0.78 0.19 145 / 0.04) 55%, transparent)",
+            "radial-gradient(closest-side, oklch(0.8 0.15 220 / 0.13), oklch(0.8 0.15 220 / 0.04) 55%, transparent)",
         }}
       />
       <div

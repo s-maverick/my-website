@@ -6,6 +6,7 @@ import { Nav } from "@/components/Nav";
 import { Preloader } from "@/components/Preloader";
 import { ScrollProgress } from "@/components/ScrollProgress";
 import { StageCanvas } from "@/components/StageCanvas";
+import { useQuality } from "@/lib/quality";
 import { About } from "@/sections/About";
 import { Band } from "@/sections/Band";
 import { Contact } from "@/sections/Contact";
@@ -29,8 +30,10 @@ export default function App() {
     bus.start();
   }, []);
 
+  const still = useQuality() === "still";
+
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion={still ? "always" : "user"}>
       <StageCanvas onReady={onReady} />
       <Preloader ready={ready} onDone={onDone} />
       <ScrollProgress />

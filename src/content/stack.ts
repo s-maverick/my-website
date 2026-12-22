@@ -154,10 +154,10 @@ export const marquee = [
 /** Colours (r,g,b) for the skill groups, shared by the figure and the cards. They repeat after six. */
 const palette = [
   "86,198,247",
-  "92,220,134",
+  "255,206,110",
   "255,118,92",
   "205,214,236",
   "122,216,232",
-  "168,230,172",
+  "255,178,150",
 ];
 export const groupColor = (group: number) => palette[group % palette.length];

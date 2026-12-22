@@ -2,8 +2,10 @@ import { useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { projectFilters, projects, type Project } from "@/content/projects";
 import { useIsDesktop } from "@/lib/hooks";
+import { label } from "@/lib/label";
 import { spotlight } from "@/lib/spotlight";
 import { CountUp } from "@/components/CountUp";
+import { Emph } from "@/components/Emph";
 import { Figure } from "@/components/Figure";
 import { ArrowUpRight, GitHub, Minus, Plus } from "@/components/icons";
 import { Magnetic } from "@/components/Magnetic";
@@ -35,13 +37,13 @@ function ProjectCard({ p, featured, index }: { p: Project; featured: boolean; in
       >
         <Figure kind={p.figure} seed={p.slug} />
         <p className="eyebrow pointer-events-none absolute left-5 top-4 text-faint">
-          <span className="text-blue">{String(index + 1).padStart(2, "0")}</span> · {p.caption}
+          {label(p.caption)}
         </p>
       </div>
 
       <div className="flex flex-1 flex-col p-6 md:p-7">
         <div className="flex items-start justify-between gap-4">
-          <p className="eyebrow pt-1.5 text-blue">{p.tag}</p>
+          <p className="chip mt-1 whitespace-normal">{label(p.tag)}</p>
           {p.link && (
             <a
               href={p.link}
@@ -61,13 +63,15 @@ function ProjectCard({ p, featured, index }: { p: Project; featured: boolean; in
         >
           {p.title}
         </h3>
-        <p className="mt-3 text-[0.92rem] leading-relaxed text-dim">{p.blurb}</p>
+        <p className="mt-3 text-[1.03rem] leading-relaxed text-dim">
+          <Emph>{p.blurb}</Emph>
+        </p>
 
         <ul className="mt-5 flex flex-wrap gap-1.5">
           {p.stack.map((s) => (
             <li
               key={s}
-              className="rounded-full border border-line px-2.5 py-1 font-mono text-[11px] text-dim transition-colors duration-300 group-hover:border-white/20"
+              className="rounded-full border border-line px-2.5 py-1 text-[0.85rem] text-ink/90 transition-colors duration-300 group-hover:border-white/20"
             >
               {s}
             </li>
@@ -77,10 +81,10 @@ function ProjectCard({ p, featured, index }: { p: Project; featured: boolean; in
         <dl className="mt-auto grid grid-cols-3 gap-4 pt-7">
           {p.metrics.map((m) => (
             <div key={m.k} className="border-t border-line pt-3.5">
-              <dd className="text-[1.05rem] leading-tight tracking-[-0.01em] text-ink">
+              <dd className="text-[1.2rem] font-semibold leading-tight tracking-[-0.01em] text-ink">
                 <CountUp value={m.v} />
               </dd>
-              <dt className="mt-1.5 font-mono text-[10px] uppercase leading-snug tracking-[0.12em] text-faint">
+              <dt className="mt-1.5 text-[0.85rem] leading-snug text-dim first-letter:uppercase">
                 {m.k}
               </dt>
             </div>
@@ -112,7 +116,7 @@ export function Work() {
   };
 
   return (
-    <section ref={section} id="work" data-scene="streams" className="wrap py-20 md:py-36">
+    <section ref={section} id="work" data-scene="streams" className="wrap py-14 md:py-28">
       <SectionHeader index="03" label="Selected work" title="Things I shipped that someone *used*.">
         Client, academic and personal builds. Each one solved a real problem for a real person,
         usually with a deadline.
@@ -127,7 +131,7 @@ export function Work() {
               type="button"
               aria-pressed={on}
               onClick={() => setFilter(f)}
-              className={`relative shrink-0 rounded-full border px-4 py-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors ${
+              className={`relative shrink-0 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                 on
                   ? "border-transparent text-bg"
                   : "border-line text-dim hover:border-white/30 hover:text-ink"
@@ -140,15 +144,12 @@ export function Work() {
                   transition={{ type: "spring", stiffness: 400, damping: 34 }}
                 />
               )}
-              <span className="relative">{f.label}</span>
+              <span className="relative">{label(f.label)}</span>
             </button>
           );
         })}
-        <span
-          className="ml-auto shrink-0 pl-3 font-mono text-xs tabular-nums text-faint"
-          aria-live="polite"
-        >
-          {String(shown.length).padStart(2, "0")} / {projects.length}
+        <span className="ml-auto shrink-0 pl-3 text-sm tabular-nums text-faint" aria-live="polite">
+          {shown.length} of {projects.length}
         </span>
       </div>
 
@@ -176,8 +177,8 @@ export function Work() {
                 : `${hiddenCount} more project${hiddenCount === 1 ? "" : "s"}`}
             </button>
           </Magnetic>
-          <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint">
-            showing {visible.length} of {shown.length}
+          <span className="text-sm font-medium text-faint">
+            Showing {visible.length} of {shown.length}
           </span>
         </div>
       )}

@@ -9,6 +9,8 @@ import {
 } from "framer-motion";
 import { principles } from "@/content/about";
 import { useMediaQuery } from "@/lib/hooks";
+import { useQuality } from "@/lib/quality";
+import { Emph } from "@/components/Emph";
 import { SectionHeader } from "@/components/SectionHeader";
 import { EASE, Reveal } from "@/components/Words";
 
@@ -65,16 +67,16 @@ function Pinned() {
                     {rule.title}
                   </h3>
                   <p className="mt-6 max-w-lg text-lg leading-relaxed text-dim">{rule.body}</p>
-                  <p className="mt-7 max-w-lg border-l border-blue/60 pl-4 text-sm leading-relaxed text-ink/75">
+                  <p className="mt-7 max-w-lg border-l border-blue/60 pl-4 text-[1rem] leading-relaxed text-ink/90">
                     <span className="eyebrow mb-1.5 block text-blue">Proof</span>
-                    {rule.proof}
+                    <Emph>{rule.proof}</Emph>
                   </p>
                 </motion.article>
               </AnimatePresence>
             </div>
 
             <div className="mt-8 flex items-center gap-4">
-              <span className="font-mono text-xs tabular-nums text-ink">
+              <span className="text-sm tabular-nums text-ink">
                 {rule.n} <span className="text-faint">/ 0{principles.length}</span>
               </span>
               <div className="h-px w-40 bg-line">
@@ -94,7 +96,7 @@ function Pinned() {
                 transition={{ duration: 0.4 }}
                 className="eyebrow absolute bottom-0 right-0 text-right text-faint"
               >
-                <span className="text-blue">fig. 02.{step + 1}</span> — {rule.figure}
+                <span className="first-letter:uppercase block">{rule.figure}</span>
               </motion.p>
             </AnimatePresence>
           </div>
@@ -125,12 +127,12 @@ function Stacked() {
             <h3 className="mt-5 text-2xl font-medium leading-tight tracking-[-0.03em]">
               {p.title}
             </h3>
-            <p className="mt-3 text-[0.95rem] leading-relaxed text-dim">{p.body}</p>
-            <p className="mt-auto pt-6 text-sm leading-relaxed text-ink/75">
+            <p className="mt-3 text-[1.02rem] leading-relaxed text-dim">{p.body}</p>
+            <p className="mt-auto pt-6 text-[1rem] leading-relaxed text-ink/90">
               <span className="eyebrow mb-1.5 block border-t border-line pt-4 text-blue">
                 Proof
               </span>
-              {p.proof}
+              <Emph>{p.proof}</Emph>
             </p>
           </Reveal>
         ))}
@@ -142,5 +144,7 @@ function Stacked() {
 export function Principles() {
   const roomy = useMediaQuery("(min-width: 1024px) and (min-height: 720px)");
   const reduce = useReducedMotion();
-  return roomy && !reduce ? <Pinned /> : <Stacked />;
+  // the pinned version leaves half the screen to the 3D figure, so it needs one
+  const live = useQuality() !== "still";
+  return roomy && !reduce && live ? <Pinned /> : <Stacked />;
 }

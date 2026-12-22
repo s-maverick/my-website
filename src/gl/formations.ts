@@ -26,7 +26,7 @@ export type Formation = {
 type RGB = readonly [number, number, number];
 // mild, not neon: these are multiplied by small alphas in the shader
 export const BLUE: RGB = [0.3, 0.76, 0.97];
-export const GREEN: RGB = [0.33, 0.86, 0.5];
+export const SUN: RGB = [1.0, 0.78, 0.36];
 export const CORAL: RGB = [1.0, 0.45, 0.35];
 export const WHITE: RGB = [0.8, 0.86, 0.95];
 
@@ -62,7 +62,7 @@ function writer(n: number) {
 function clusters(n: number): Formation {
   const rng = mulberry32(7);
   const w = writer(n);
-  const palette: RGB[] = [BLUE, GREEN, WHITE, BLUE, mixRGB(BLUE, GREEN, 0.5), WHITE, GREEN, BLUE];
+  const palette: RGB[] = [BLUE, SUN, WHITE, BLUE, mixRGB(BLUE, WHITE, 0.5), WHITE, SUN, BLUE];
   const K = 11;
   const defs = Array.from({ length: K }, (_, k) => {
     // spread the centres over an ellipsoid shell so islands don't pile up
@@ -120,7 +120,7 @@ function dust(n: number): Formation {
       (rng() * 2 - 1) * 8,
       (rng() * 2 - 1) * 4.6,
       -7 + rng() * 9.5,
-      rng() < 0.22 ? BLUE : rng() < 0.08 ? GREEN : WHITE,
+      rng() < 0.22 ? BLUE : rng() < 0.08 ? SUN : WHITE,
       0.25 + rng() * 0.4,
     );
   }
@@ -147,7 +147,7 @@ function boundary(n: number): Formation {
       d = (d >= 0 ? 1 : -1) * (gap + rng() * 0.08);
       y = f(x) + d;
     }
-    w.put(x, y, z, mixRGB(d > 0 ? BLUE : GREEN, WHITE, rng() * 0.3), 0.5 + rng() * 0.4);
+    w.put(x, y, z, mixRGB(d > 0 ? BLUE : SUN, WHITE, rng() * 0.3), 0.5 + rng() * 0.4);
   }
   return { pos: w.pos, col: w.col };
 }
@@ -199,7 +199,7 @@ function contours(n: number): Formation {
       steps[k][0] + gauss(rng) * sgm,
       steps[k][1] + lift + gauss(rng) * sgm * 0.5,
       steps[k][2] + gauss(rng) * sgm,
-      k === steps.length - 1 ? GREEN : WHITE,
+      k === steps.length - 1 ? SUN : WHITE,
       0.7,
     );
   }
@@ -252,7 +252,7 @@ function lattice(n: number): Formation {
     const z = (rng() * 2 - 1) * outer;
     if (Math.abs(x) < inner && Math.abs(z) < inner) continue;
     const rim = Math.max(Math.abs(x), Math.abs(z)) > outer - 0.03;
-    w.put(x, -side / 2 + gauss(rng) * 0.012, z, rim ? WHITE : GREEN, rim ? 0.45 : 0.4);
+    w.put(x, -side / 2 + gauss(rng) * 0.012, z, rim ? WHITE : SUN, rim ? 0.45 : 0.4);
   }
   return { pos: w.pos, col: w.col };
 }
@@ -271,7 +271,7 @@ function streams(n: number): Formation {
     a2: 0.04 + rng() * 0.12,
     f2: 1.1 + rng() * 1.4,
     p2: rng() * 6.28,
-    color: l % 13 === 5 ? CORAL : l % 4 === 1 ? GREEN : l % 3 === 0 ? BLUE : WHITE,
+    color: l % 13 === 5 ? CORAL : l % 4 === 1 ? SUN : l % 3 === 0 ? BLUE : WHITE,
     wgt: 0.4 + rng() * 0.45,
   }));
   while (w.count < n) {
@@ -318,7 +318,7 @@ function tunnel(n: number): Formation {
   for (let r = 0; r < rings; r++) {
     const z = 3 - r * 0.42;
     const rad = 2.5 + 0.22 * Math.sin(r * 0.55);
-    const c = mixRGB(BLUE, GREEN, r / rings);
+    const c = mixRGB(BLUE, WHITE, r / rings);
     for (let i = 0; i < per; i++) {
       const th = (i / per) * 6.2831853 + r * 0.09 + gauss(rng) * 0.004;
       w.put(Math.cos(th) * rad * 1.25, Math.sin(th) * rad, z, c, i % 9 === 0 ? 0.95 : 0.45);
@@ -397,9 +397,9 @@ function rawPlacement(id: SceneId, wide: boolean): Placement {
     case "clusters":
       return wide
         ? { ...base, x: 0.45, y: 0.05, scale: 0.96, rx: 0.1, spin: 0.045, dim: 1 }
-        : { ...base, x: 0.34, y: 0.5, scale: 0.6, rx: 0.1, spin: 0.045, dim: 0.7 };
+        : { ...base, x: 0.34, y: 0.5, scale: 0.6, rx: 0.1, spin: 0.045, dim: 0.55 };
     case "dust":
-      return { ...base, dim: wide ? 0.55 : 0.4, spin: 0.01 };
+      return { ...base, dim: wide ? 0.42 : 0.3, spin: 0.01 };
     case "boundary":
       return wide
         ? { ...base, x: 0.48, scale: 0.92, rx: 0.12, ry: -0.35, spin: 0, dim: 1 }
@@ -415,7 +415,7 @@ function rawPlacement(id: SceneId, wide: boolean): Placement {
     case "streams":
       return {
         ...base,
-        dim: wide ? 0.5 : 0.34,
+        dim: wide ? 0.27 : 0.2,
         wave: 1.6,
         waveK: 1.15,
         waveSpeed: 1.5,
@@ -424,7 +424,7 @@ function rawPlacement(id: SceneId, wide: boolean): Placement {
     case "floor":
       return {
         ...base,
-        dim: wide ? 0.62 : 0.45,
+        dim: wide ? 0.4 : 0.28,
         wave: 1.3,
         waveK: 1.4,
         waveSpeed: 1.6,
@@ -433,7 +433,7 @@ function rawPlacement(id: SceneId, wide: boolean): Placement {
     case "tunnel":
       return {
         ...base,
-        dim: wide ? 0.72 : 0.5,
+        dim: wide ? 0.6 : 0.4,
         wave: 1.5,
         waveK: 0.9,
         waveSpeed: 2.2,

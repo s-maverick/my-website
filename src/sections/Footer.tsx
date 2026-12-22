@@ -10,11 +10,11 @@ export function Footer() {
           © {new Date().getFullYear()} {site.name} · {site.motto} · Built with{" "}
           <span className="text-coral">♥</span>
         </p>
-        <div className="flex items-center gap-5">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
           <SocialLinks />
           <a
             href="#top"
-            className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] transition-colors hover:text-blue"
+            className="inline-flex items-center gap-2 text-sm font-medium transition-colors hover:text-blue"
           >
             Top <ArrowDown className="rotate-180" width={13} height={13} />
           </a>
@@ -27,8 +27,8 @@ export function Footer() {
       >
         {site.name}
       </p>
-      <p className="wrap absolute inset-x-0 bottom-3 flex justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-faint">
-        <span>build {__BUILD_SHA__}</span>
+      <p className="wrap absolute inset-x-0 bottom-3 flex justify-between text-xs text-faint">
+        <span>Build {__BUILD_SHA__}</span>
         <span>{site.location}</span>
       </p>
     </footer>

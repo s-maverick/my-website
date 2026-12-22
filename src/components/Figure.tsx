@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { FigureKind } from "@/content/projects";
+import { useQuality } from "@/lib/quality";
 import { gauss, hash, mulberry32 } from "@/lib/random";
 
 /**
@@ -17,7 +18,7 @@ type Fig<D = unknown> = {
 };
 
 const BLUE = "86,198,247";
-const GREEN = "92,220,134";
+const SUN = "255,206,110";
 const CORAL = "255,118,92";
 const INK = "226,232,242";
 const rgba = (rgb: string, a: number) => `rgba(${rgb},${a})`;
@@ -95,7 +96,7 @@ const curves: Fig<number[][]> = {
     const p = loop(t, 0.2);
     const defs = [
       { rgb: BLUE, base: 0.1, amp: 0.78, k: 4.2, n: 0.012 },
-      { rgb: GREEN, base: 0.2, amp: 0.66, k: 3.1, n: 0.022 },
+      { rgb: SUN, base: 0.2, amp: 0.66, k: 3.1, n: 0.022 },
     ];
     defs.forEach((d, ci) => {
       const steps = 47;
@@ -134,24 +135,24 @@ const pipeline: Fig<{ n: number; lift: number[] }> = {
       line(c, p.x, p.y, q.x, q.y, rgba(INK, 0.18));
       const u = a - i;
       if (u > 0 && u < 1) {
-        line(c, p.x, p.y, p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, rgba(GREEN, 0.9), 1.5);
-        dot(c, p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, 3, rgba(GREEN, 1));
-      } else if (u >= 1) line(c, p.x, p.y, q.x, q.y, rgba(GREEN, 0.55), 1.5);
+        line(c, p.x, p.y, p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, rgba(SUN, 0.9), 1.5);
+        dot(c, p.x + (q.x - p.x) * u, p.y + (q.y - p.y) * u, 3, rgba(SUN, 1));
+      } else if (u >= 1) line(c, p.x, p.y, q.x, q.y, rgba(SUN, 0.55), 1.5);
     }
     for (let i = 0; i < d.n; i++) {
       const p = at(i);
       const done = a >= i;
       c.beginPath();
       c.roundRect(p.x - 8, p.y - 8, 16, 16, 4);
-      c.fillStyle = done ? rgba(GREEN, 0.16) : "rgba(8,11,16,0.9)";
+      c.fillStyle = done ? rgba(SUN, 0.16) : "rgba(8,11,16,0.9)";
       c.fill();
-      c.strokeStyle = done ? rgba(GREEN, 0.9) : rgba(INK, 0.35);
+      c.strokeStyle = done ? rgba(SUN, 0.9) : rgba(INK, 0.35);
       c.lineWidth = 1.2;
       c.stroke();
       c.fillStyle = rgba(INK, done ? 0.9 : 0.4);
-      c.font = "500 9px 'Geist Mono', monospace";
+      c.font = "500 12px 'Geist Mono', monospace";
       c.textAlign = "center";
-      c.fillText(String(i + 1), p.x, p.y + 23);
+      c.fillText(String(i + 1), p.x, p.y + 25);
     }
   },
 };
@@ -182,7 +183,7 @@ const matrix: Fig<{ v: number[][]; best: number[] }> = {
         c.beginPath();
         c.roundRect(b.x + k * cw + 1.5, b.y + r * ch + 1.5, cw - 3, ch - 3, 2);
         c.fillStyle = hit
-          ? rgba(GREEN, 0.95)
+          ? rgba(SUN, 0.95)
           : rgba(BLUE, on ? 0.1 + 0.55 * d.v[r][k] : 0.05 + 0.12 * d.v[r][k]);
         c.fill();
       }
@@ -207,10 +208,10 @@ const turns: Fig<{ wdt: number }[]> = {
       c.roundRect(x, y, bw, rowH * 0.56, 4);
       c.fillStyle = user ? rgba(INK, 0.2) : rgba(BLUE, 0.5);
       c.fill();
-      dot(c, rail, y + rowH * 0.28, 2.5, rgba(GREEN, 0.95));
+      dot(c, rail, y + rowH * 0.28, 2.5, rgba(SUN, 0.95));
     });
     const last = Math.min(n, bars.length - 1);
-    line(c, rail, b.y + rowH / 2, rail, b.y + last * rowH + rowH / 2, rgba(GREEN, 0.7), 1.5);
+    line(c, rail, b.y + rowH / 2, rail, b.y + last * rowH + rowH / 2, rgba(SUN, 0.7), 1.5);
   },
 };
 
@@ -243,7 +244,7 @@ const tokens: Fig<{ wdt: number; keep: boolean }[]> = {
     flow(toks, b.y, (tk) => (tk.keep ? rgba(INK, 0.22) : rgba(CORAL, 0.55 * (1 - p * 0.75))));
     line(c, b.x, b.y + b.h * 0.5, b.x + b.w, b.y + b.h * 0.5, rgba(INK, 0.12));
     const kept = toks.filter((k) => k.keep);
-    flow(kept, b.y + b.h * 0.56, (_, i) => rgba(GREEN, i / kept.length < p ? 0.75 : 0.1));
+    flow(kept, b.y + b.h * 0.56, (_, i) => rgba(SUN, i / kept.length < p ? 0.75 : 0.1));
   },
 };
 
@@ -261,8 +262,8 @@ const scatter: Fig<{ x: number; y: number }[]> = {
       const a = q.x < p ? 0.75 : 0.12;
       dot(c, b.x + q.x * b.w, b.y + (1 - q.y) * b.h, 2, rgba(BLUE, a));
     }
-    line(c, b.x, b.y + b.h, b.x + p * b.w, b.y + (1 - p) * b.h, rgba(GREEN, 0.95), 1.5);
-    dot(c, b.x + p * b.w, b.y + (1 - p) * b.h, 3, rgba(GREEN, 1));
+    line(c, b.x, b.y + b.h, b.x + p * b.w, b.y + (1 - p) * b.h, rgba(SUN, 0.95), 1.5);
+    dot(c, b.x + p * b.w, b.y + (1 - p) * b.h, 3, rgba(SUN, 1));
   },
 };
 
@@ -296,7 +297,7 @@ const distributions: Fig<{ m1: number; m2: number; s1: number; s2: number }> = {
       c.setLineDash([]);
     };
     bell(d.m1, d.s1, BLUE);
-    bell(m2, d.s2, GREEN);
+    bell(m2, d.s2, SUN);
     const y = b.y + b.h * 0.06;
     line(c, b.x + d.m1 * b.w, y, b.x + m2 * b.w, y, rgba(CORAL, 0.9), 1.2);
     line(c, b.x + d.m1 * b.w, y - 4, b.x + d.m1 * b.w, y + 4, rgba(CORAL, 0.9), 1.2);
@@ -336,7 +337,7 @@ const streams: Fig<{ y0: number; y1: number; o: number }[]> = {
       for (let k = 0; k < 2; k++) {
         const u = (t * 0.22 + l.o + k * 0.5) % 1;
         const p = at(l, u);
-        dot(c, p.x, p.y, 2.4, rgba(u > 2 / 3 ? GREEN : u > 1 / 3 ? BLUE : INK, 0.9));
+        dot(c, p.x, p.y, 2.4, rgba(u > 2 / 3 ? SUN : u > 1 / 3 ? BLUE : INK, 0.9));
       }
     }
   },
@@ -400,9 +401,9 @@ const chain: Fig<null> = {
       line(c, x + s, y + s / 2, x + step, y + s / 2, rgba(INK, 0.3 * a));
       c.beginPath();
       c.roundRect(x, y, s, s, 6);
-      c.fillStyle = rgba(fresh ? GREEN : BLUE, 0.1 * a);
+      c.fillStyle = rgba(fresh ? SUN : BLUE, 0.1 * a);
       c.fill();
-      c.strokeStyle = rgba(fresh ? GREEN : BLUE, 0.8 * a);
+      c.strokeStyle = rgba(fresh ? SUN : BLUE, 0.8 * a);
       c.lineWidth = 1.2;
       c.stroke();
       for (let k = 0; k < 3; k++) {
@@ -447,6 +448,8 @@ function watch(e: Entry, on: boolean) {
 
 export function Figure({ kind, seed }: { kind: FigureKind; seed: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  // weak devices get the finished diagram, not the animation
+  const still = useQuality() === "still";
 
   useEffect(() => {
     const canvas = ref.current!;
@@ -456,7 +459,7 @@ export function Figure({ kind, seed }: { kind: FigureKind; seed: string }) {
     const id = hash(seed);
     const data = fig.make(mulberry32(id));
     const offset = (id % 1000) / 100; // so cards aren't in step with each other
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let w = 0;
     let h = 0;
     const entry: Entry = {
@@ -483,7 +486,7 @@ export function Figure({ kind, seed }: { kind: FigureKind; seed: string }) {
       io.disconnect();
       watch(entry, false);
     };
-  }, [kind, seed]);
+  }, [kind, seed, still]);
 
   return <canvas ref={ref} aria-hidden className="block size-full" />;
 }

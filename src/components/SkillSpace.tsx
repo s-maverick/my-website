@@ -1,5 +1,7 @@
 import { useEffect, useRef } from "react";
 import { groupColor } from "@/content/stack";
+import { label as nice } from "@/lib/label";
+import { useQuality } from "@/lib/quality";
 
 type Node = { x: number; y: number; z: number; label: string; group: number; hub: number };
 
@@ -95,6 +97,7 @@ export function SkillSpace({
   onFront?: (g: number) => void;
 }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const still = useQuality() === "still";
   const activeRef = useRef(active);
   activeRef.current = active;
   const onActiveRef = useRef(onActive);
@@ -108,7 +111,7 @@ export function SkillSpace({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
     const nodes = build(groups);
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduced = still || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const proj = nodes.map(() => ({ x: 0, y: 0, z: 0 }));
     const order = nodes.map((_, i) => i);
     const glow = groups.map(() => 0.6);
@@ -224,10 +227,10 @@ export function SkillSpace({
           // the hub's name only shows once the group has turned toward the viewer
           const front = Math.min(1, Math.max(0, (p.z - 0.62) / 0.25));
           if (front > 0.02 && !narrow) {
-            ctx.font = '500 10px "Geist Mono", monospace';
+            ctx.font = '600 13px "Geist", sans-serif';
             ctx.textAlign = "center";
             ctx.fillStyle = `rgba(${rgb},${front * Math.min(1, 0.4 + g)})`;
-            ctx.fillText(n.label.toUpperCase(), p.x, p.y + 22);
+            ctx.fillText(nice(n.label), p.x, p.y + 22);
           }
           continue;
         }
@@ -248,7 +251,7 @@ export function SkillSpace({
         if (front > 0.02) {
           const dx = p.x - hub.x;
           const dy = p.y - hub.y;
-          ctx.font = `${w < 420 ? 11 : 12.5}px "Geist", sans-serif`;
+          ctx.font = `${w < 420 ? 12.5 : 14}px "Geist", sans-serif`;
           ctx.fillStyle = `rgba(226,232,242,${front * Math.min(1, 0.3 + g * 1.1)})`;
           if (Math.abs(dx) < 16) {
             ctx.textAlign = "center";
@@ -362,7 +365,7 @@ export function SkillSpace({
       canvas.removeEventListener("pointercancel", up);
       canvas.removeEventListener("pointerleave", leave);
     };
-  }, [groups]);
+  }, [groups, still]);
 
   // a card was hovered or left: make sure the figure is drawing
   useEffect(() => {

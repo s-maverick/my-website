@@ -34,6 +34,20 @@ const STAGGER = 0.6;
 const CAMERA_Z = 9;
 const BG = 0x080b10;
 
+/**
+ * What each step down costs in looks and buys in speed. Level 0 is a good
+ * laptop; the stage moves right when it can't hold its frame rate.
+ */
+const LEVELS = [
+  { dpr: 1.75, share: 1, size: 2.0 },
+  { dpr: 1.25, share: 0.6, size: 2.3 },
+  { dpr: 1, share: 0.35, size: 2.7 },
+];
+const METER_FRAMES = 45;
+const SLOW_MS = 24; // under ~42 fps: step down
+const HOPELESS_MS = 45; // under ~22 fps at the lowest level: switch to the picture
+const IDLE_AFTER_MS = 5000;
+
 const FLOW = /* glsl */ `
 vec3 flow(vec3 q, float t) {
   return vec3(
@@ -207,6 +221,12 @@ export class Stage {
   private hudWasActive = false;
   private els: HTMLElement[] = [];
   private frame = 0;
+  private level = 0;
+  private order: Uint32Array | null = null;
+  private points!: THREE.Points;
+  private meter = { last: 0, sum: 0, count: 0, from: 0 };
+  private lastDraw = 0;
+  private lastInput = 0;
 
   private tmpV = new THREE.Vector3();
   private tmpM = new THREE.Matrix4();
@@ -214,21 +234,28 @@ export class Stage {
 
   constructor(
     private canvas: HTMLCanvasElement,
-    opts: { reduced: boolean },
+    private opts: {
+      reduced: boolean;
+      /** start one step down */
+      lite: boolean;
+      /** called once when even the lowest level is too slow, or the graphics card is lost */
+      onGiveUp: () => void;
+    },
   ) {
     this.reduced = opts.reduced;
     this.renderer = new THREE.WebGLRenderer({
       canvas,
       antialias: false,
       alpha: false,
-      powerPreference: "high-performance",
+      // a slow background isn't worth waking a laptop's second graphics card for
+      powerPreference: "default",
     });
     this.renderer.setClearColor(BG, 1);
     // reading shader logs is synchronous and slow; only worth it while developing
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV;
 
     const small = Math.min(window.innerWidth, window.innerHeight) < 700;
-    this.n = small ? 15000 : 28000;
+    this.n = small ? 10000 : 28000;
     const n = this.n;
 
     this.rand = new Float32Array(n * 4);
@@ -269,7 +296,7 @@ export class Stage {
       uWaveSpeed: { value: 1 },
       uWaveDir: { value: new THREE.Vector3(1, 0, 0) },
     });
-    const points = new THREE.Points(geo, this.field);
+    const points = (this.points = new THREE.Points(geo, this.field));
     points.frustumCulled = false;
     this.group.add(points);
 
@@ -320,11 +347,14 @@ export class Stage {
 
     this.scene.add(this.group);
     this.camera.position.set(0, 0, CAMERA_Z);
+    this.setLevel(opts.lite ? 1 : 0);
     this.resize();
 
     window.addEventListener("resize", this.resize);
     window.addEventListener("pointermove", this.onPointer, { passive: true });
     window.addEventListener("pointerdown", this.onPress, { passive: true });
+    window.addEventListener("scroll", this.onScroll, { passive: true });
+    canvas.addEventListener("webglcontextlost", this.onLost);
     document.addEventListener("visibilitychange", this.onVisibility);
 
     this.ready = this.renderer
@@ -358,6 +388,8 @@ export class Stage {
     window.removeEventListener("resize", this.resize);
     window.removeEventListener("pointermove", this.onPointer);
     window.removeEventListener("pointerdown", this.onPress);
+    window.removeEventListener("scroll", this.onScroll);
+    this.canvas.removeEventListener("webglcontextlost", this.onLost);
     document.removeEventListener("visibilitychange", this.onVisibility);
     this.scene.traverse((o) => {
       const mesh = o as THREE.Points;
@@ -365,6 +397,49 @@ export class Stage {
       (mesh.material as THREE.Material | undefined)?.dispose();
     });
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
+  }
+
+  /** Draw fewer points at a lower resolution. A shuffled order keeps every shape whole. */
+  private setLevel(level: number) {
+    this.level = level;
+    const { share, size } = LEVELS[level];
+    this.field.uniforms.uSize.value = size;
+    if (share < 1) {
+      if (!this.order) {
+        const o = (this.order = Uint32Array.from({ length: this.n }, (_, i) => i));
+        for (let i = this.n - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [o[i], o[j]] = [o[j], o[i]];
+        }
+      }
+      const keep = this.order.slice(0, Math.floor(this.n * share));
+      this.points.geometry.setIndex(new THREE.BufferAttribute(keep, 1));
+    }
+  }
+
+  /** Averages the real time between frames and steps down when it stays too long. */
+  private measure(now: number) {
+    const m = this.meter;
+    const gap = now - m.last;
+    m.last = now;
+    if (!this.started || gap > 1000) return; // hidden tab, or a one-off stall
+    // give the reveal (or the last step down) a moment to settle
+    if (!m.from) m.from = now + 700;
+    if (now < m.from) return;
+    m.sum += gap;
+    if (++m.count < METER_FRAMES && m.sum < 1200) return;
+    const avg = m.sum / m.count;
+    m.sum = m.count = 0;
+    if (avg < SLOW_MS) return;
+    if (this.level < LEVELS.length - 1) {
+      // far off the mark: go straight to the bottom
+      this.setLevel(avg > HOPELESS_MS * 2 ? LEVELS.length - 1 : this.level + 1);
+      this.resize(true);
+      m.from = now + 400;
+    } else if (avg > HOPELESS_MS) {
+      this.opts.onGiveUp();
+    }
   }
 
   private formation(id: SceneId) {
@@ -427,14 +502,20 @@ export class Stage {
     this.colA.needsUpdate = true;
   }
 
-  private resize = () => {
+  private onLost = () => this.opts.onGiveUp();
+
+  private onScroll = () => {
+    this.lastInput = performance.now();
+  };
+
+  private resize = (force: unknown = false) => {
     const w = this.canvas.clientWidth || window.innerWidth;
     const h = this.canvas.clientHeight || window.innerHeight;
     // phones resize the viewport as the address bar hides; ignore those small changes
-    if (w === this.width && Math.abs(h - this.height) < 140) return;
+    if (force !== true && w === this.width && Math.abs(h - this.height) < 140) return;
     this.width = w;
     this.height = h;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const dpr = Math.min(window.devicePixelRatio || 1, LEVELS[this.level].dpr);
     this.renderer.setPixelRatio(dpr);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -454,10 +535,11 @@ export class Stage {
     this.pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
     this.pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
     this.pointer.mouse = e.pointerType === "mouse" || e.pointerType === "pen";
-    this.pointer.at = performance.now();
+    this.pointer.at = this.lastInput = performance.now();
   };
 
   private onPress = (e: PointerEvent) => {
+    this.lastInput = performance.now();
     if (this.reduced) return;
     (this.field.uniforms.uClick.value as THREE.Vector2).set(
       (e.clientX / window.innerWidth) * 2 - 1,
@@ -502,6 +584,13 @@ export class Stage {
   private tick = (now: number) => {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.tick);
+    this.measure(now);
+    // the background drifts slowly, so 60 frames a second is plenty on a 120 Hz screen,
+    // and half of that will do while nobody is touching the page
+    const idle =
+      now - this.lastInput > IDLE_AFTER_MS && this.mix >= 1 && !this.pulseT && !this.clickT;
+    if (now - this.lastDraw < (idle ? 30 : 10)) return;
+    this.lastDraw = now;
     const dt = Math.min(0.05, (now - this.last) / 1000);
     this.last = now;
     this.time += dt;
