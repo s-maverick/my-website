@@ -32,7 +32,7 @@ const K = 6; // neighbours retrieved per query
 const MORPH_SECONDS = 2.0;
 const STAGGER = 0.6;
 const CAMERA_Z = 9;
-const BG = 0x080b10;
+const BG = 0x000000;
 
 /**
  * What each step down costs in looks and buys in speed. Level 0 is a good

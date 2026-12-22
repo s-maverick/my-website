@@ -57,7 +57,6 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
-      <div aria-hidden className="grain" />
     </MotionConfig>
   );
 }

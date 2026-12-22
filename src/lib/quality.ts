@@ -3,7 +3,7 @@ import { useSyncExternalStore } from "react";
 /**
  * How much the visitor's device is asked to draw.
  *  - full:  the whole 3D field
- *  - lite:  the same field with fewer points at a lower resolution, and no blur or grain
+ *  - lite:  the same field with fewer points at a lower resolution, and no blur
  *  - still: no WebGL at all (three.js isn't even downloaded), just a picture of the hero
  *
  * The first guess comes from what the browser says about the device. After that the

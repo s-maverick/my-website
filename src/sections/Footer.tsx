@@ -1,10 +1,14 @@
 import { site } from "@/content/site";
 import { ArrowDown } from "@/components/icons";
+import { GlowName } from "@/components/GlowName";
 import { SocialLinks } from "@/components/SocialLinks";
 
 export function Footer() {
   return (
-    <footer data-scene="tunnel" className="relative z-10 overflow-hidden border-t border-line">
+    <footer
+      data-scene="tunnel"
+      className="relative z-10 border-t border-line bg-linear-to-b from-transparent to-bg to-[6rem]"
+    >
       <div className="wrap flex flex-wrap items-center justify-between gap-x-8 gap-y-4 py-8 text-sm text-dim">
         <p>
           © {new Date().getFullYear()} {site.name} · {site.motto} · Built with{" "}
@@ -20,14 +24,11 @@ export function Footer() {
           </a>
         </div>
       </div>
-      {/* the name, oversized and cropped by the bottom of the page */}
-      <p
-        aria-hidden
-        className="outline-type pointer-events-none -mb-[0.04em] select-none whitespace-nowrap text-center text-[16vw] font-medium leading-[0.86] tracking-[-0.035em]"
-      >
-        {site.name}
-      </p>
-      <p className="wrap absolute inset-x-0 bottom-3 flex justify-between text-xs text-faint">
+      {/* the name, lit from inside */}
+      <div className="wrap pt-2">
+        <GlowName text={site.name} />
+      </div>
+      <p className="wrap flex justify-between pb-6 pt-8 text-xs text-faint">
         <span>Build {__BUILD_SHA__}</span>
         <span>{site.location}</span>
       </p>

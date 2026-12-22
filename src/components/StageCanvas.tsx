@@ -70,18 +70,5 @@ function Still({ onReady }: { onReady: () => void }) {
 /** Everything behind the page. `onReady` fires once there is something to look at. */
 export function StageCanvas({ onReady }: { onReady: () => void }) {
   const still = useQuality() === "still";
-  return (
-    <>
-      {still ? <Still onReady={onReady} /> : <Live onReady={onReady} />}
-      {/* soft colour wash + vignette over the field, under the content */}
-      <div
-        aria-hidden
-        className="pointer-events-none fixed inset-0"
-        style={{
-          background:
-            "radial-gradient(62rem 40rem at 88% -8%, oklch(0.8 0.15 220 / 0.09), transparent 62%), radial-gradient(52rem 38rem at -8% 108%, oklch(0.72 0.21 28 / 0.05), transparent 62%), radial-gradient(120% 90% at 50% 50%, transparent 55%, oklch(0.1 0.01 255 / 0.55) 100%)",
-        }}
-      />
-    </>
-  );
+  return <>{still ? <Still onReady={onReady} /> : <Live onReady={onReady} />}</>;
 }
